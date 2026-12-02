@@ -1,237 +1,117 @@
-/**
- * Command Palette (`Cmd+K` / `Ctrl+K`)
- * Lightning-fast spotlight navigation, keyword search, and system actions.
- */
+// # agyis: allow-shrink
+// Native <dialog> Command Palette — kuasha.xyz (2026)
 
-function scrollToSection(id) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-}
-
-function triggerDownload(url) {
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = url.split("/").pop();
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.app?.showToast(`Downloading ${a.download}...`);
-}
-
-function inspectSystem(systemId) {
-  scrollToSection("architecture");
-  if (window.architectureVisualizer) {
-    window.architectureVisualizer.renderSystem(systemId);
-  }
-}
-
-function switchResumeTrack(trackId) {
-  scrollToSection("resumes");
-  const trackBtn = document.querySelector(`[data-resume-track="${trackId}"]`);
-  if (trackBtn) {
-    trackBtn.click();
-  }
-}
-
-const PALETTE_ACTIONS = [
-  // Navigation
-  { id: "sec-hero", label: "Jump to Overview & Coordinates", category: "Navigation", icon: "⚡", keywords: ["top", "hero", "bio", "intro", "home"], action: () => scrollToSection("hero") },
-  { id: "sec-arch", label: "Jump to Systems Architecture Visualizer", category: "Navigation", icon: "🏛️", keywords: ["architecture", "systems", "blueprints", "diagrams", "pipeline"], action: () => scrollToSection("architecture") },
-  { id: "sec-cv", label: "Jump to Resume & CV Suite", category: "Navigation", icon: "📑", keywords: ["resume", "cv", "curriculum", "vitae", "pdf", "track"], action: () => scrollToSection("resumes") },
-  { id: "sec-oss", label: "Jump to Open Source Packages (~7k/mo)", category: "Navigation", icon: "📦", keywords: ["npm", "github", "packages", "toast", "alerts", "phone"], action: () => scrollToSection("opensource") },
-  { id: "sec-journey", label: "Jump to Engineering Journey & Timeline", category: "Navigation", icon: "⏳", keywords: ["timeline", "history", "career", "10up", "uppie", "reykjavik"], action: () => scrollToSection("journey") },
-  { id: "sec-skills", label: "Jump to Competencies & Tech Stack", category: "Navigation", icon: "🛠️", keywords: ["stack", "skills", "typescript", "react", "nextjs", "linux", "postgresql"], action: () => scrollToSection("skills") },
-  { id: "sec-term", label: "Jump to Interactive System Terminal", category: "Navigation", icon: "💻", keywords: ["terminal", "console", "cli", "shell", "bash"], action: () => scrollToSection("terminal") },
-  { id: "sec-contact", label: "Jump to Contact Coordinates", category: "Navigation", icon: "📫", keywords: ["contact", "email", "phone", "whatsapp", "hire"], action: () => scrollToSection("contact") },
-
-  // Systems Architecture Direct Inspection
-  { id: "arch-sitekit", label: "Inspect: Google Site Kit @ Scale (3M+ Sites)", category: "Systems", icon: "🌐", keywords: ["sitekit", "google", "wordpress", "10up", "ets", "abr", "uppie"], action: () => inspectSystem("sitekit") },
-  { id: "arch-jasper", label: "Inspect: Jasper Media Engine (>90% Throttle Drop)", category: "Systems", icon: "⚡", keywords: ["jasper", "streaming", "audio", "ytdlp", "ffmpeg", "saas", "discord"], action: () => inspectSystem("jasper") },
-  { id: "arch-clinic", label: "Inspect: Motion Mechanics & Sunshine Physio", category: "Systems", icon: "🏥", keywords: ["clinic", "motion", "mechanics", "sunshine", "healthcare", "trpc", "paperless"], action: () => inspectSystem("healthcare") },
-  { id: "arch-hardware", label: "Inspect: Knot Mesh, Kernel & ChickenTech", category: "Systems", icon: "🛰️", keywords: ["knot", "wayland", "linux", "evdev", "mislty", "chickentech", "iot"], action: () => inspectSystem("hardware") },
-
-  // Resume Tracks
-  { id: "track-sys", label: "Select Resume: Principal Systems Architect", category: "Resumes", icon: "🏛️", keywords: ["architect cv", "systems resume", "track"], action: () => switchResumeTrack("systems") },
-  { id: "track-found", label: "Select Resume: Founding Engineer / Head of Eng", category: "Resumes", icon: "🚀", keywords: ["founding resume", "head of eng", "startup", "0 to 1"], action: () => switchResumeTrack("founding") },
-  { id: "track-staff", label: "Select Resume: Staff Full-Stack Engineer", category: "Resumes", icon: "💻", keywords: ["staff engineer", "full stack resume", "react", "typescript"], action: () => switchResumeTrack("staff") },
-  { id: "track-all", label: "Select Resume: Comprehensive Curriculum Vitae", category: "Resumes", icon: "📑", keywords: ["complete cv", "full resume", "curriculum vitae"], action: () => switchResumeTrack("comprehensive") },
-
-  // Downloads
-  { id: "pdf-sys", label: "Download: Systems Architect CV (PDF)", category: "Downloads", icon: "📄", keywords: ["download systems", "systems pdf"], action: () => triggerDownload("assets/pdf/Arafat_Zahan_Systems_Architect_CV.pdf") },
-  { id: "pdf-found", label: "Download: Founding Engineer CV (PDF)", category: "Downloads", icon: "📄", keywords: ["download founding", "founding pdf"], action: () => triggerDownload("assets/pdf/Arafat_Zahan_Founding_Engineer_CV.pdf") },
-  { id: "pdf-staff", label: "Download: Staff Full-Stack CV (PDF)", category: "Downloads", icon: "📄", keywords: ["download staff", "staff pdf"], action: () => triggerDownload("assets/pdf/Arafat_Zahan_Staff_FullStack_CV.pdf") },
-  { id: "pdf-cv", label: "Download: Comprehensive Curriculum Vitae (PDF)", category: "Downloads", icon: "📄", keywords: ["download cv", "full pdf", "all"], action: () => triggerDownload("assets/pdf/Arafat_Zahan_Curriculum_Vitae.pdf") },
-
-  // Actions
-  { id: "act-email", label: "Copy Email: kuasha420@gmail.com", category: "Action", icon: "📋", keywords: ["email", "copy email", "mail"], action: () => window.app?.copyToClipboard("kuasha420@gmail.com", "Email copied to clipboard!") },
-  { id: "act-phone", label: "Copy Phone: +880 1841 832 034", category: "Action", icon: "📱", keywords: ["phone", "whatsapp", "call", "number"], action: () => window.app?.copyToClipboard("+8801841832034", "Phone number copied!") },
-  { id: "act-theme", label: "Toggle Dark / Light Theme", category: "Action", icon: "🌓", keywords: ["theme", "dark", "light", "mode", "switch"], action: () => window.app?.toggleTheme() },
-  { id: "act-audio", label: "Toggle Tactile Audio Clicks", category: "Action", icon: "🔊", keywords: ["audio", "sound", "clicks", "mute", "unmute"], action: () => window.app?.toggleAudio() },
-
-  // External
-  { id: "ext-gh", label: "Open GitHub: github.com/kuasha420", category: "External", icon: "🐙", keywords: ["github", "gh", "git", "repos"], action: () => window.open("https://github.com/kuasha420", "_blank") },
-  { id: "ext-li", label: "Open LinkedIn: linkedin.com/in/arafat-zahan-a03502394", category: "External", icon: "💼", keywords: ["linkedin", "profile", "connect"], action: () => window.open("https://www.linkedin.com/in/arafat-zahan-a03502394/", "_blank") },
-  { id: "ext-npm", label: "Open npm: npmjs.com/~kuasha420", category: "External", icon: "📦", keywords: ["npm", "registry", "downloads"], action: () => window.open("https://www.npmjs.com/~kuasha420", "_blank") },
-  { id: "ext-wa", label: "Open WhatsApp Chat (+880 1841 832 034)", category: "External", icon: "🟢", keywords: ["whatsapp", "chat", "message"], action: () => window.open("https://wa.me/8801841832034", "_blank") }
+window.PALETTE_ACTIONS = [
+  { label: "Download AI Engineer CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_AI_Engineer_CV.pdf", "_blank", "noopener"), keywords: ["ai", "agent", "harness", "resume", "cv", "pdf"] },
+  { label: "Download Systems Architect CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Systems_Architect_CV.pdf", "_blank", "noopener"), keywords: ["systems", "architect", "resume", "cv", "pdf"] },
+  { label: "Download Staff Full-Stack CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Staff_FullStack_CV.pdf", "_blank", "noopener"), keywords: ["staff", "fullstack", "react", "nextjs", "resume", "cv"] },
+  { label: "Download Founding Engineer CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Founding_Engineer_CV.pdf", "_blank", "noopener"), keywords: ["founding", "startup", "head", "resume", "cv"] },
+  { label: "Download Executive 1-Page Resume (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Executive_Resume.pdf", "_blank", "noopener"), keywords: ["executive", "1-page", "ats", "resume", "pdf"] },
+  { label: "Download Full Curriculum Vitae (3p PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Curriculum_Vitae.pdf", "_blank", "noopener"), keywords: ["curriculum", "vitae", "full", "cv", "pdf"] },
+  { label: "Inspect Agyis Agent Harness", category: "Systems", action: () => window.selectSystemAndScroll("agyis"), keywords: ["agyis", "harness", "ai", "hooks", "antigravity"] },
+  { label: "Inspect Google Site Kit", category: "Systems", action: () => window.selectSystemAndScroll("sitekit"), keywords: ["google", "sitekit", "10up", "236", "3m"] },
+  { label: "Inspect Jasper Media & SaaS", category: "Systems", action: () => window.selectSystemAndScroll("jasper"), keywords: ["jasper", "yt-dlp", "ffmpeg", "saas", "streaming"] },
+  { label: "Inspect Clinical Platforms", category: "Systems", action: () => window.selectSystemAndScroll("clinical"), keywords: ["clinic", "motion mechanics", "sunshine", "healthcare"] },
+  { label: "Inspect Linux, Rust & Baseband", category: "Systems", action: () => window.selectSystemAndScroll("linux"), keywords: ["knot", "immortal", "mislty", "rust", "arch", "linux"] },
+  { label: "Jump to Open Source & npm Packages", category: "Section", action: () => document.getElementById("opensource")?.scrollIntoView(), keywords: ["npm", "open source", "react native", "packages"] },
+  { label: "Jump to Career Journey & ChickenTech", category: "Section", action: () => document.getElementById("journey")?.scrollIntoView(), keywords: ["journey", "experience", "chickentech", "story"] },
+  { label: "Copy email address (kuasha420@gmail.com)", category: "Contact", action: () => navigator.clipboard?.writeText("kuasha420@gmail.com"), keywords: ["email", "contact", "mail"] },
+  { label: "Toggle light / dark color scheme", category: "Theme", action: () => document.getElementById("theme-toggle")?.click(), keywords: ["theme", "dark", "light", "mode"] },
+  { label: "Open GitHub (@kuasha420)", category: "External", action: () => window.open("https://github.com/kuasha420", "_blank", "noopener"), keywords: ["github", "code", "repos"] },
+  { label: "Open LinkedIn Profile", category: "External", action: () => window.open("https://www.linkedin.com/in/arafat-zahan-a03502394/", "_blank", "noopener"), keywords: ["linkedin", "profile"] },
+  { label: "Open Editorial Dossier (kuasha420.github.io)", category: "External", action: () => window.open("https://kuasha420.github.io", "_blank", "noopener"), keywords: ["portfolio", "dossier", "archive"] }
 ];
 
-class CommandPalette {
-  constructor() {
-    this.isOpen = false;
-    this.selectedIndex = 0;
-    this.filtered = [...PALETTE_ACTIONS];
-    this.previouslyFocused = null;
-  }
+document.addEventListener("DOMContentLoaded", () => {
+  const dialog = document.getElementById("command-palette");
+  const trigger = document.getElementById("palette-trigger");
+  const closeBtn = document.getElementById("palette-close");
+  const input = document.getElementById("palette-input");
+  const list = document.getElementById("palette-list");
+  if (!dialog || !input || !list) return;
 
-  init() {
-    this.modal = document.getElementById("command-palette-modal");
-    this.input = document.getElementById("palette-input");
-    this.resultsList = document.getElementById("palette-results");
-    this.triggerBtn = document.getElementById("palette-trigger-btn");
+  let activeIndex = 0;
+  let filtered = window.PALETTE_ACTIONS;
 
-    if (!this.modal || !this.input || !this.resultsList) return;
+  const render = () => {
+    list.innerHTML = "";
+    filtered.forEach((item, idx) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "palette-item-btn";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(idx === activeIndex));
 
-    this.bindEvents();
-  }
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = item.label;
+      const catSpan = document.createElement("span");
+      catSpan.className = "palette-cat";
+      catSpan.textContent = item.category;
 
-  bindEvents() {
-    // Keyboard shortcuts
-    window.addEventListener("keydown", (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        this.toggle();
-      } else if (e.key === "Escape" && this.isOpen) {
-        this.close();
-      } else if (this.isOpen) {
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          this.moveSelection(1);
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          this.moveSelection(-1);
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          this.executeSelected();
-        } else if (e.key === "Tab") {
-          // Trap focus inside modal
-          e.preventDefault();
-          this.moveSelection(e.shiftKey ? -1 : 1);
-        }
-      }
-    });
-
-    if (this.triggerBtn) {
-      this.triggerBtn.addEventListener("click", () => this.open());
-    }
-
-    // Modal background click
-    this.modal.addEventListener("click", (e) => {
-      if (e.target === this.modal) {
-        this.close();
-      }
-    });
-
-    // Input filter
-    this.input.addEventListener("input", () => {
-      this.filter(this.input.value);
-    });
-  }
-
-  open() {
-    this.previouslyFocused = document.activeElement;
-    this.isOpen = true;
-    this.modal.classList.add("is-open");
-    this.modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    this.input.value = "";
-    this.filter("");
-    setTimeout(() => this.input.focus(), 50);
-    window.soundEngine?.playClick();
-  }
-
-  close() {
-    this.isOpen = false;
-    this.modal.classList.remove("is-open");
-    this.modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    window.soundEngine?.playClick();
-    if (this.previouslyFocused && typeof this.previouslyFocused.focus === "function") {
-      this.previouslyFocused.focus();
-    }
-  }
-
-  toggle() {
-    if (this.isOpen) this.close();
-    else this.open();
-  }
-
-  filter(query) {
-    const q = query.toLowerCase().trim();
-    if (!q) {
-      this.filtered = [...PALETTE_ACTIONS];
-    } else {
-      this.filtered = PALETTE_ACTIONS.filter(item =>
-        item.label.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q) ||
-        (item.keywords && item.keywords.some(k => k.toLowerCase().includes(q)))
-      );
-    }
-    this.selectedIndex = 0;
-    this.render();
-  }
-
-  moveSelection(delta) {
-    if (this.filtered.length === 0) return;
-    this.selectedIndex = (this.selectedIndex + delta + this.filtered.length) % this.filtered.length;
-    this.render();
-    window.soundEngine?.playBeep(350 + this.selectedIndex * 15, 0.02, 0.015);
-  }
-
-  executeSelected() {
-    const item = this.filtered[this.selectedIndex];
-    if (item) {
-      window.soundEngine?.playSuccess();
-      this.close();
-      item.action();
-    }
-  }
-
-  render() {
-    if (this.filtered.length === 0) {
-      this.resultsList.innerHTML = `<li class="palette-empty">No matching commands or destinations found</li>`;
-      return;
-    }
-
-    this.resultsList.innerHTML = this.filtered.map((item, idx) => {
-      const isSel = idx === this.selectedIndex;
-      return `
-        <li class="palette-item ${isSel ? 'is-selected' : ''}" data-index="${idx}" role="option" aria-selected="${isSel}">
-          <div class="palette-item-left">
-            <span class="palette-item-icon">${item.icon}</span>
-            <span class="palette-item-label">${item.label}</span>
-          </div>
-          <span class="palette-item-cat">${item.category}</span>
-        </li>
-      `;
-    }).join("");
-
-    // Click on item
-    this.resultsList.querySelectorAll(".palette-item").forEach(el => {
-      el.addEventListener("click", () => {
-        const idx = parseInt(el.getAttribute("data-index"), 10);
-        this.selectedIndex = idx;
-        this.executeSelected();
+      btn.append(labelSpan, catSpan);
+      btn.addEventListener("click", () => {
+        dialog.close();
+        item.action();
       });
+      li.appendChild(btn);
+      list.appendChild(li);
     });
+  };
 
-    // Ensure selected item is scrolled into view
-    const selectedEl = this.resultsList.querySelector(".is-selected");
-    if (selectedEl) {
-      selectedEl.scrollIntoView({ block: "nearest" });
+  const openPalette = () => {
+    input.value = "";
+    filtered = window.PALETTE_ACTIONS;
+    activeIndex = 0;
+    render();
+    dialog.showModal();
+    input.focus();
+  };
+
+  trigger?.addEventListener("click", openPalette);
+  closeBtn?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    filtered = q
+      ? window.PALETTE_ACTIONS.filter((a) =>
+          a.label.toLowerCase().includes(q) ||
+          a.category.toLowerCase().includes(q) ||
+          a.keywords.some((k) => k.includes(q))
+        )
+      : window.PALETTE_ACTIONS;
+    activeIndex = 0;
+    render();
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (!filtered.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % filtered.length;
+      render();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
+      render();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const chosen = filtered[activeIndex];
+      if (chosen) {
+        dialog.close();
+        chosen.action();
+      }
     }
-  }
-}
+  });
 
-window.commandPalette = new CommandPalette();
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else openPalette();
+    }
+  });
+});
