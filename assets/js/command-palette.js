@@ -3,6 +3,7 @@
 
 window.PALETTE_ACTIONS = [
   { label: "Download AI Engineer CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_AI_Engineer_CV.pdf", "_blank", "noopener"), keywords: ["ai", "agent", "harness", "resume", "cv", "pdf"] },
+  { label: "Download Full-Stack AI Engineer CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_FullStack_AI_Engineer_CV.pdf", "_blank", "noopener"), keywords: ["fullstack", "full-stack", "ai", "agent", "nextjs", "react", "resume", "cv", "pdf"] },
   { label: "Download Systems Architect CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Systems_Architect_CV.pdf", "_blank", "noopener"), keywords: ["systems", "architect", "resume", "cv", "pdf"] },
   { label: "Download Staff Full-Stack CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Staff_FullStack_CV.pdf", "_blank", "noopener"), keywords: ["staff", "fullstack", "react", "nextjs", "resume", "cv"] },
   { label: "Download Founding Engineer CV (PDF)", category: "Resume", action: () => window.open("assets/pdf/Arafat_Zahan_Founding_Engineer_CV.pdf", "_blank", "noopener"), keywords: ["founding", "startup", "head", "resume", "cv"] },

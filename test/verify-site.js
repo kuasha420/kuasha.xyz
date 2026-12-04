@@ -31,6 +31,7 @@ assert(fs.readFileSync(path.join(rootDir, 'CNAME'), 'utf-8').trim() === 'kuasha.
 const pdfs = [
   'Arafat_Zahan_Curriculum_Vitae.pdf',
   'Arafat_Zahan_AI_Engineer_CV.pdf',
+  'Arafat_Zahan_FullStack_AI_Engineer_CV.pdf',
   'Arafat_Zahan_Systems_Architect_CV.pdf',
   'Arafat_Zahan_Staff_FullStack_CV.pdf',
   'Arafat_Zahan_Founding_Engineer_CV.pdf',

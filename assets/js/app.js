@@ -15,6 +15,19 @@ const RESUME_TRACKS = {
     pdf: "assets/pdf/Arafat_Zahan_AI_Engineer_CV.pdf",
     md: "https://github.com/kuasha420/cv-monorepo/blob/main/Arafat_Zahan_AI_Engineer_CV.md"
   },
+  fullstack_ai: {
+    title: "Full-Stack AI Engineer",
+    tagline: "Bridging TypeScript, Next.js, and React Native product delivery with reliable AI agent tooling and MCP servers.",
+    points: [
+      "Agyis Harness & Purrmission: deterministic agent runtime controls paired with a Fastify/Prisma human-in-the-loop approval API.",
+      "End-to-end web and mobile products: Hosted Jasper SaaS control plane, real-time Next.js media player, and bilingual Sunshine Physio apps.",
+      "Google Site Kit technical lead (3M+ websites, 236 merged upstream PRs) and maintained React Native npm libraries (10k+ monthly downloads).",
+      "Full-stack ownership across PostgreSQL, tRPC, Drizzle ORM, Playwright verification, and Linux automation."
+    ],
+    spec: "2 pages · A4 vector PDF",
+    pdf: "assets/pdf/Arafat_Zahan_FullStack_AI_Engineer_CV.pdf",
+    md: "https://github.com/kuasha420/cv-monorepo/blob/main/Arafat_Zahan_FullStack_AI_Engineer_CV.md"
+  },
   systems: {
     title: "Principal Systems Architect",
     tagline: "Large-scale web platforms, distributed media engines, multi-tenant SaaS control planes, and Linux internals.",
@@ -312,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderArchitecture();
 
-  // 4. 6-Track Resume Studio
+  // 4. 7-Track Resume Studio
   const resumeTabs = document.getElementById("resume-tabs");
   const resumePanel = document.getElementById("resume-panel");
   const rTitle = document.getElementById("resume-track-title");
